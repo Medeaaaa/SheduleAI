@@ -1,0 +1,17 @@
+# Python
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/scheduleai.db
+*.pyc
+*.pyo
+
+# Node
+frontend/node_modules/
+
+# VS
+.vs/
+
+# OS
+.DS_Store
+Thumbs.db

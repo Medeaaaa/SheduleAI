@@ -1,13 +1,26 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { login } from '../../api';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Sign in submitted:', { email, password });
+    setError('');
+    setLoading(true);
+    try {
+      await login(email, password);
+      navigate('/schedule');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Ошибка входа');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -24,7 +37,7 @@ export default function SignIn() {
               <label htmlFor="email" className="block mb-2" style={{ color: '#1a1a1a' }}>Email</label>
               <input
                 id="email"
-                type="email"
+                type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
@@ -52,14 +65,19 @@ export default function SignIn() {
               />
             </div>
 
+            {error && (
+              <p className="text-red-500 text-sm">{error}</p>
+            )}
+
             <button
               type="submit"
-              className="w-full py-3 rounded-lg transition-all duration-200 hover:shadow-lg"
+              disabled={loading}
+              className="w-full py-3 rounded-lg transition-all duration-200 hover:shadow-lg disabled:opacity-60"
               style={{ backgroundColor: '#4EF600', color: '#1a1a1a' }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#8CFF56'; }}
+              onMouseEnter={(e) => { if (!loading) e.currentTarget.style.backgroundColor = '#8CFF56'; }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#4EF600'; }}
             >
-              Sign In
+              {loading ? 'Входим...' : 'Sign In'}
             </button>
           </form>
 
